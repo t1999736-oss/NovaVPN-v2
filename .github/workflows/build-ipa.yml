@@ -35,3 +35,23 @@ jobs:
           path: build/ipa/*.ipa
           if-no-files-found: error
           retention-days: 30
+
+  probe14:
+    runs-on: macos-14
+    steps:
+      - run: echo probe14
+
+  probe15:
+    runs-on: macos-15
+    steps:
+      - run: echo probe15
+
+  probe13:
+    runs-on: macos-13
+    steps:
+      - run: echo probe13
+
+  probelatest:
+    runs-on: macos-latest
+    steps:
+      - run: echo probelatest
