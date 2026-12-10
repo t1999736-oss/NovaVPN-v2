@@ -36,10 +36,6 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: ipa-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   ipa:
     name: macOS IPA
