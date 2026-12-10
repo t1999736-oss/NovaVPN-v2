@@ -195,30 +195,3 @@ jobs:
             Один файл: `DecoderSec.ipa` — ESign → подпись с Network Extension → установка.
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-  core-freshness:
-    name: Check EverywhereCore / Xray freshness
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    continue-on-error: true
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Compare pinned floor vs latest EverywhereCore + Xray
-        run: |
-          set -euo pipefail
-          PIN=$(ruby -e "puts File.read('Scripts/wire_project.rb')[/EVERYWHERE_CORE_MIN_VERSION = ENV.fetch\\('EVERYWHERE_CORE_MIN_VERSION', '([^']+)'\\)/, 1]")
-          echo "Pinned EverywhereCore floor: $PIN"
-          LATEST=$(curl -fsSL https://api.github.com/repos/NodePassProject/EverywhereCore/releases/latest | python3 -c 'import sys,json; print(json.load(sys.stdin)["tag_name"].lstrip("v"))')
-          echo "Latest EverywhereCore: $LATEST"
-          XRAY=$(curl -fsSL https://proxy.golang.org/github.com/xtls/xray-core/@latest)
-          echo "Latest Xray (Go proxy): $XRAY"
-          curl -fsSL "https://raw.githubusercontent.com/NodePassProject/EverywhereCore/v${LATEST}/go/go.mod" -o /tmp/everywherecore.go.mod
-          CORE_MOD=$(awk '/xray-core/{print; exit}' /tmp/everywherecore.go.mod)
-          echo "Xray in latest EverywhereCore: $CORE_MOD"
-          if [[ "$LATEST" > "$PIN" ]]; then
-            echo "::warning::EverywhereCore floor $PIN is behind latest $LATEST — bump Scripts/wire_project.rb"
-          else
-            echo "Floor is current (>= latest tag)."
-          fi
